@@ -59,10 +59,10 @@
 この章は、実際の公開作業を担当者がそのまま実行するための手順書です。
 
 ### 0-1. 実運用パラメータ（最初に埋める）
-- GitHub Owner: `o-hashi`
+- GitHub Owner: `rifuch`
 - GitHub Repository: `hathor_demo`
 - Default Branch: `main`
-- Vercel Team: `o-hashi`（個人アカウント想定）
+- Vercel Team: `rifuch`（個人アカウント想定）
 - Vercel Project: `hathor-demo`
 - 公開URL（デプロイ後）: `https://hathor-demo.vercel.app`
 
@@ -100,7 +100,7 @@
 #### 2-1. 初回のみ（リポジトリ未接続の場合）
 - `git init`
 - `git branch -M main`
-- `git remote add origin git@github.com:o-hashi/hathor_demo.git`
+- `git remote add origin git@github.com:rifuch/hathor_demo.git`
 - `git push -u origin main`
 
 ### 3. Vercel公開
