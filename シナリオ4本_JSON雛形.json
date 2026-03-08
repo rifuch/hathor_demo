@@ -1,0 +1,288 @@
+{
+  "version": "0.1.0",
+  "description": "4シナリオ再生用のデモデータ雛形（小規模）",
+  "datasetSize": {
+    "facilities": 2,
+    "onlineBases": 1,
+    "reservations": 20
+  },
+  "commonEntities": {
+    "facilities": [
+      { "id": "f_med_01", "name": "診療施設A", "service": "medical" },
+      { "id": "f_pharm_01", "name": "薬局施設B", "service": "pharmacy" }
+    ],
+    "reservationReceptions": [
+      {
+        "id": "rr_med_01",
+        "name": "診療予約受付A-1",
+        "facilityId": "f_med_01",
+        "service": "medical"
+      },
+      {
+        "id": "rr_pharm_01",
+        "name": "服薬指導予約受付B-1",
+        "facilityId": "f_pharm_01",
+        "service": "pharmacy"
+      }
+    ],
+    "users": [
+      { "id": "u_001", "type": "利用者", "displayName": "利用者A" },
+      { "id": "u_002", "type": "非ユーザー利用者", "displayName": "非ユーザー利用者B" }
+    ],
+    "onlineBases": [
+      {
+        "id": "ob_01",
+        "name": "オンラインベースX",
+        "booths": ["booth_01", "booth_02"],
+        "waitingRooms": ["wait_01", "wait_02"]
+      }
+    ],
+    "booths": [
+      { "id": "booth_01", "onlineBaseId": "ob_01", "name": "ブース1" },
+      { "id": "booth_02", "onlineBaseId": "ob_01", "name": "ブース2" }
+    ],
+    "waitingRooms": [
+      { "id": "wait_01", "onlineBaseId": "ob_01", "name": "待合1" },
+      { "id": "wait_02", "onlineBaseId": "ob_01", "name": "待合2" }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "利用者がオンライン診療のみ",
+      "actors": ["利用者", "オンライン診療施設"],
+      "initialState": {
+        "reservationId": "r_s1_001",
+        "medicalConcreteReservation": { "id": "cr_s1_med_001", "state": 0 }
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "利用者",
+          "action": "予約作成",
+          "updates": [
+            { "target": "cr_s1_med_001", "field": "state", "from": 0, "to": 0 }
+          ]
+        },
+        {
+          "order": 2,
+          "actor": "オンライン診療施設",
+          "action": "通話開始",
+          "updates": [
+            { "target": "cr_s1_med_001", "field": "state", "from": 0, "to": 1 }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "オンライン診療施設",
+          "action": "通話終了",
+          "updates": [
+            { "target": "cr_s1_med_001", "field": "state", "from": 1, "to": 20 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "利用者がオンライン診療とオンライン服薬指導",
+      "actors": ["利用者", "オンライン診療施設", "オンライン服薬指導施設", "システム"],
+      "initialState": {
+        "reservationId": "r_s2_001",
+        "medicalConcreteReservation": { "id": "cr_s2_med_001", "state": 0 },
+        "pharmacyConcreteReservation": { "id": "cr_s2_pharm_001", "state": 0 }
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "利用者",
+          "action": "診療予約作成",
+          "updates": []
+        },
+        {
+          "order": 2,
+          "actor": "利用者",
+          "action": "服薬指導予約追加",
+          "updates": []
+        },
+        {
+          "order": 3,
+          "actor": "オンライン診療施設",
+          "action": "診療開始",
+          "updates": [
+            { "target": "cr_s2_med_001", "field": "state", "from": 0, "to": 1 }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "オンライン診療施設",
+          "action": "処方箋発行",
+          "updates": [
+            { "target": "cr_s2_med_001", "field": "state", "from": 1, "to": 10 },
+            { "target": "cr_s2_pharm_001", "field": "state", "from": 0, "to": 10 }
+          ]
+        },
+        {
+          "order": 5,
+          "actor": "オンライン服薬指導施設",
+          "action": "調剤準備開始",
+          "updates": [
+            { "target": "cr_s2_pharm_001", "field": "state", "from": 10, "to": 11 }
+          ]
+        },
+        {
+          "order": 6,
+          "actor": "オンライン服薬指導施設",
+          "action": "調剤完了",
+          "updates": [
+            { "target": "cr_s2_pharm_001", "field": "state", "from": 11, "to": 12 }
+          ]
+        },
+        {
+          "order": 7,
+          "actor": "システム",
+          "action": "受付準備/受付完了（利用者直結）",
+          "updates": [
+            { "target": "cr_s2_pharm_001", "field": "state", "from": 12, "to": 13 },
+            { "target": "cr_s2_pharm_001", "field": "state", "from": 13, "to": 14 }
+          ]
+        },
+        {
+          "order": 8,
+          "actor": "オンライン服薬指導施設",
+          "action": "服薬指導開始",
+          "updates": [
+            { "target": "cr_s2_pharm_001", "field": "state", "from": 14, "to": 1 }
+          ]
+        },
+        {
+          "order": 9,
+          "actor": "オンライン服薬指導施設",
+          "action": "服薬指導終了",
+          "updates": [
+            { "target": "cr_s2_pharm_001", "field": "state", "from": 1, "to": 20 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "非ユーザー利用者がオンライン診療のみ",
+      "actors": ["非ユーザー利用者", "オンラインベース", "オンライン診療施設"],
+      "initialState": {
+        "reservationId": "r_s3_001",
+        "medicalConcreteReservation": { "id": "cr_s3_med_001", "state": 0 },
+        "boothReservation": { "id": "br_s3_001", "boothId": "booth_01", "state": "booked" }
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "オンラインベース",
+          "action": "代行予約（診療予約 + ブース予約）",
+          "updates": []
+        },
+        {
+          "order": 2,
+          "actor": "オンライン診療施設",
+          "action": "診療開始",
+          "updates": [
+            { "target": "cr_s3_med_001", "field": "state", "from": 0, "to": 1 }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "オンライン診療施設",
+          "action": "診療終了",
+          "updates": [
+            { "target": "cr_s3_med_001", "field": "state", "from": 1, "to": 20 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "非ユーザー利用者がオンライン診療とオンライン服薬指導",
+      "actors": ["非ユーザー利用者", "オンラインベース", "オンライン診療施設", "オンライン服薬指導施設", "システム"],
+      "initialState": {
+        "reservationId": "r_s4_001",
+        "medicalConcreteReservation": { "id": "cr_s4_med_001", "state": 0 },
+        "pharmacyConcreteReservation": { "id": "cr_s4_pharm_001", "state": 0 },
+        "boothReservation": { "id": "br_s4_001", "boothId": "booth_02", "state": "booked" },
+        "waitingAssignment": { "id": "wa_s4_001", "waitingRoomId": "wait_01", "assigned": false }
+      },
+      "steps": [
+        {
+          "order": 1,
+          "actor": "オンラインベース",
+          "action": "代行予約（診療予約 + 服薬指導予約 + ブース予約）",
+          "updates": []
+        },
+        {
+          "order": 2,
+          "actor": "オンライン診療施設",
+          "action": "診療開始",
+          "updates": [
+            { "target": "cr_s4_med_001", "field": "state", "from": 0, "to": 1 }
+          ]
+        },
+        {
+          "order": 3,
+          "actor": "オンライン診療施設",
+          "action": "処方箋発行",
+          "updates": [
+            { "target": "cr_s4_med_001", "field": "state", "from": 1, "to": 10 },
+            { "target": "cr_s4_pharm_001", "field": "state", "from": 0, "to": 10 }
+          ]
+        },
+        {
+          "order": 4,
+          "actor": "オンライン服薬指導施設",
+          "action": "調剤準備開始",
+          "updates": [
+            { "target": "cr_s4_pharm_001", "field": "state", "from": 10, "to": 11 }
+          ]
+        },
+        {
+          "order": 5,
+          "actor": "オンラインベース",
+          "action": "時間未定予約待合へ割当",
+          "updates": [
+            { "target": "wa_s4_001", "field": "assigned", "from": false, "to": true }
+          ]
+        },
+        {
+          "order": 6,
+          "actor": "オンライン服薬指導施設",
+          "action": "調剤完了",
+          "updates": [
+            { "target": "cr_s4_pharm_001", "field": "state", "from": 11, "to": 12 }
+          ]
+        },
+        {
+          "order": 7,
+          "actor": "オンラインベース",
+          "action": "受付準備/受付完了",
+          "updates": [
+            { "target": "cr_s4_pharm_001", "field": "state", "from": 12, "to": 13 },
+            { "target": "cr_s4_pharm_001", "field": "state", "from": 13, "to": 14 }
+          ]
+        },
+        {
+          "order": 8,
+          "actor": "オンライン服薬指導施設",
+          "action": "服薬指導開始",
+          "updates": [
+            { "target": "cr_s4_pharm_001", "field": "state", "from": 14, "to": 1 }
+          ]
+        },
+        {
+          "order": 9,
+          "actor": "オンライン服薬指導施設",
+          "action": "服薬指導終了",
+          "updates": [
+            { "target": "cr_s4_pharm_001", "field": "state", "from": 1, "to": 20 }
+          ]
+        }
+      ]
+    }
+  ]
+}

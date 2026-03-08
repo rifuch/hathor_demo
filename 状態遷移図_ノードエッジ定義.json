@@ -1,0 +1,169 @@
+{
+  "version": "0.1.0",
+  "description": "予約管理デモの状態遷移図（ノード/エッジ）定義",
+  "stateCodeDefinition": [
+    { "code": 0, "name": "未処理" },
+    { "code": 1, "name": "利用中" },
+    { "code": 10, "name": "処方箋発行済" },
+    { "code": 11, "name": "調剤準備中" },
+    { "code": 12, "name": "調剤完了" },
+    { "code": 13, "name": "受付準備中" },
+    { "code": 14, "name": "受付完了" },
+    { "code": 20, "name": "完了" }
+  ],
+  "nodes": [
+    { "id": "state_0", "type": "state", "label": "未処理", "code": 0 },
+    { "id": "state_1", "type": "state", "label": "利用中", "code": 1 },
+    { "id": "state_10", "type": "state", "label": "処方箋発行済", "code": 10 },
+    { "id": "state_11", "type": "state", "label": "調剤準備中", "code": 11 },
+    { "id": "state_12", "type": "state", "label": "調剤完了", "code": 12 },
+    { "id": "state_13", "type": "state", "label": "受付準備中", "code": 13 },
+    { "id": "state_14", "type": "state", "label": "受付完了", "code": 14 },
+    { "id": "state_20", "type": "state", "label": "完了", "code": 20 },
+
+    { "id": "actor_user", "type": "actor", "label": "利用者" },
+    { "id": "actor_non_user", "type": "actor", "label": "非ユーザー利用者" },
+    { "id": "actor_medical_facility", "type": "actor", "label": "オンライン診療施設" },
+    { "id": "actor_pharmacy_facility", "type": "actor", "label": "オンライン服薬指導施設" },
+    { "id": "resource_reservation_reception_med", "type": "resource", "label": "予約受付（診療）" },
+    { "id": "resource_reservation_reception_pharm", "type": "resource", "label": "予約受付（服薬）" },
+    { "id": "actor_online_base", "type": "actor", "label": "オンラインベース" },
+    { "id": "resource_booth", "type": "resource", "label": "ブース" },
+    { "id": "resource_waiting", "type": "resource", "label": "時間未定予約待合" }
+  ],
+  "uiControls": {
+    "description": "1画面デモで表示/ハイライト対象を切り替えるボタン定義",
+    "buttons": [
+      {
+        "id": "btn_facility",
+        "label": "施設",
+        "targetNodeIds": ["actor_medical_facility", "actor_pharmacy_facility"],
+        "action": "highlight"
+      },
+      {
+        "id": "btn_reception",
+        "label": "予約受付",
+        "targetNodeIds": ["resource_reservation_reception_med", "resource_reservation_reception_pharm"],
+        "action": "highlight"
+      },
+      {
+        "id": "btn_online_base",
+        "label": "オンラインベース",
+        "targetNodeIds": ["actor_online_base"],
+        "action": "highlight"
+      },
+      {
+        "id": "btn_booth",
+        "label": "ブース",
+        "targetNodeIds": ["resource_booth"],
+        "action": "highlight"
+      },
+      {
+        "id": "btn_waiting",
+        "label": "時間未定予約待合",
+        "targetNodeIds": ["resource_waiting"],
+        "action": "highlight"
+      },
+      {
+        "id": "btn_user",
+        "label": "利用者",
+        "targetNodeIds": ["actor_user"],
+        "action": "highlight"
+      }
+    ]
+  },
+  "edges": [
+    {
+      "id": "e01",
+      "from": "state_0",
+      "to": "state_1",
+      "event": "診療開始",
+      "appliesTo": ["medical"],
+      "triggerActor": "actor_medical_facility"
+    },
+    {
+      "id": "e02",
+      "from": "state_1",
+      "to": "state_20",
+      "event": "診療終了（診療のみ）",
+      "appliesTo": ["medical"],
+      "triggerActor": "actor_medical_facility"
+    },
+    {
+      "id": "e03",
+      "from": "state_1",
+      "to": "state_10",
+      "event": "処方箋発行",
+      "appliesTo": ["medical"],
+      "triggerActor": "actor_medical_facility"
+    },
+    {
+      "id": "e04",
+      "from": "state_0",
+      "to": "state_10",
+      "event": "処方箋情報同期",
+      "appliesTo": ["pharmacy"],
+      "triggerActor": "system"
+    },
+    {
+      "id": "e05",
+      "from": "state_10",
+      "to": "state_11",
+      "event": "調剤準備開始",
+      "appliesTo": ["pharmacy"],
+      "triggerActor": "actor_pharmacy_facility"
+    },
+    {
+      "id": "e06",
+      "from": "state_11",
+      "to": "state_12",
+      "event": "調剤完了",
+      "appliesTo": ["pharmacy"],
+      "triggerActor": "actor_pharmacy_facility"
+    },
+    {
+      "id": "e07",
+      "from": "state_12",
+      "to": "state_13",
+      "event": "受付準備",
+      "appliesTo": ["pharmacy"],
+      "triggerActor": "actor_online_base"
+    },
+    {
+      "id": "e08",
+      "from": "state_13",
+      "to": "state_14",
+      "event": "受付完了",
+      "appliesTo": ["pharmacy"],
+      "triggerActor": "actor_online_base"
+    },
+    {
+      "id": "e09",
+      "from": "state_14",
+      "to": "state_1",
+      "event": "服薬指導開始",
+      "appliesTo": ["pharmacy"],
+      "triggerActor": "actor_pharmacy_facility"
+    },
+    {
+      "id": "e10",
+      "from": "state_1",
+      "to": "state_20",
+      "event": "服薬指導終了",
+      "appliesTo": ["pharmacy"],
+      "triggerActor": "actor_pharmacy_facility"
+    }
+  ],
+  "layoutHint": {
+    "leftToRight": [
+      "state_0",
+      "state_1",
+      "state_10",
+      "state_11",
+      "state_12",
+      "state_13",
+      "state_14",
+      "state_20"
+    ]
+  }
+}
